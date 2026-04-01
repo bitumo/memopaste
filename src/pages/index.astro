@@ -1,17 +1,132 @@
 ---
-
+import '../styles/global.css';
+import MemoEditor from '../components/MemoEditor';
 ---
 
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap" rel="stylesheet" />
+    <meta name="description" content="Paste text, markdown, or code instantly — no login needed. Auto-saved in your browser." />
+    <title>MemoPaste — Instant paste, no login</title>
+    <style>
+      :root {
+        --page-from:  #faf5ff;
+        --page-to:    #ffffff;
+      }
+      html.dark {
+        --page-from:  #0d0520;
+        --page-to:    #030712;
+      }
+      body {
+        background-color: var(--page-to);
+        background-image: linear-gradient(to bottom, var(--page-from), var(--page-to) 40%);
+      }
+      /* Sync toggle icons with dark class before JS runs */
+      html.dark #icon-moon { display: none; }
+      html.dark #icon-sun  { display: block; }
+    </style>
+    <!-- Blocking: apply saved theme before first paint to prevent flash -->
+    <script is:inline>
+      if (localStorage.getItem('memopaste_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+  </head>
+  <body class="m-0 p-0 h-screen flex flex-col overflow-hidden">
+
+    <!-- Full-width hero -->
+    <section class="w-full shrink-0 relative overflow-hidden px-4">
+      <div class="max-w-4xl mx-auto pt-6 pb-4">
+
+        <!-- Brand + CTA -->
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-1">
+            <img src="/logo.svg" alt="MemoPaste logo" class="w-6 h-6 shrink-0" />
+            <span class="text-xl font-brand font-bold tracking-tight text-gray-900 dark:text-gray-100">
+              <span class="text-violet-500">Memo</span>Paste
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <!-- Theme toggle -->
+            <button
+              id="theme-btn"
+              class="p-1.5 rounded-lg cursor-pointer transition-colors border border-violet-300/50 dark:border-violet-700/60 bg-white/70 dark:bg-[#0d0520]/60 text-violet-700 dark:text-violet-300"
+              title="Toggle theme"
+            >
+              <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+              </svg>
+              <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m8.66-9h-1M4.34 12h-1m15.07-6.07-.71.71M6.34 17.66l-.71.71m12.73 0-.71-.71M6.34 6.34l-.71-.71M12 7a5 5 0 100 10A5 5 0 0012 7z" />
+              </svg>
+            </button>
+            <a
+              href="/app"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors border border-violet-300/50 dark:border-violet-700/60 bg-white/70 dark:bg-[#0d0520]/60 text-violet-700 dark:text-violet-300"
+            >
+              Open full editor
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Headline + description -->
+        <h1 class="text-3xl font-bold leading-tight mb-2 text-gray-900 dark:text-gray-100">
+          Paste now. <span class="text-violet-500">Pick up later.</span>
+        </h1>
+        <div>
+          <p class="text-sm font-semibold text-gray-700 dark:text-gray-100 mb-1 flex items-center gap-2">
+            <span>Open</span>
+            <span class="text-violet-400 text-xs">→</span>
+            <span>Paste</span>
+            <span class="text-violet-400 text-xs">→</span>
+            <span class="text-violet-500">Done.</span>
+          </p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+            No account, no setup, no save button. Your notes live here — come back anytime.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editor -->
+    <div class="w-full flex-1 min-h-0 pb-6 px-4">
+      <div class="w-full max-w-4xl mx-auto h-full overflow-hidden border border-gray-200 rounded-lg shadow dark:border-gray-800 bg-white dark:bg-gray-950">
+        <MemoEditor client:only="preact" embedded={true} />
+      </div>
+    </div>
+
+  </body>
 </html>
+
+<script>
+  const THEME_KEY = 'memopaste_theme';
+  const btn = document.getElementById('theme-btn')!;
+  const moonIcon = document.getElementById('icon-moon')!;
+  const sunIcon = document.getElementById('icon-sun')!;
+
+  function applyTheme(dark: boolean) {
+    document.documentElement.classList.toggle('dark', dark);
+    moonIcon.classList.toggle('hidden', dark);
+    sunIcon.classList.toggle('hidden', !dark);
+  }
+
+  // Init from saved preference
+  applyTheme(localStorage.getItem(THEME_KEY) === 'dark');
+
+  btn.addEventListener('click', () => {
+    const next = !document.documentElement.classList.contains('dark');
+    localStorage.setItem(THEME_KEY, next ? 'dark' : 'light');
+    applyTheme(next);
+    window.dispatchEvent(new CustomEvent('memopaste-theme', { detail: { dark: next } }));
+  });
+</script>

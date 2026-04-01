@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* Use .dark class on <html> for dark mode instead of OS media query */
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-brand: 'Nunito', sans-serif;
+}
